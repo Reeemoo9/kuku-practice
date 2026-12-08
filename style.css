@@ -295,6 +295,48 @@ h1 {
   font-size: 12px;
 }
 
+.answer-mode-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, 1fr);
+
+  gap: 8px;
+}
+
+.answer-mode-button {
+  display: flex;
+
+  min-height: 58px;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  padding: 8px;
+
+  border:
+    3px solid
+    transparent;
+
+  border-radius: 15px;
+
+  background: #f1f5f7;
+
+  color: #444;
+}
+
+.answer-mode-button span {
+  font-size: 22px;
+}
+
+.answer-mode-button.selected {
+  border-color: #66bb6a;
+
+  background: #eef9ef;
+}
+
 .difficulty-list {
   display: grid;
 
@@ -724,6 +766,60 @@ h1 {
   border-color: #ef5350;
 
   background: #fff4f4;
+}
+
+.answer-choices {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 8px;
+
+  margin-top: 5px;
+}
+
+.answer-choice-button {
+  min-height: 58px;
+
+  border:
+    3px solid
+    #b3d9ff;
+
+  border-radius: 16px;
+
+  background: white;
+
+  color: #333;
+
+  font-size: 28px;
+  font-weight: bold;
+
+  box-shadow:
+    0 3px 0
+    #90caf9;
+}
+
+.answer-choice-button:active {
+  transform: translateY(2px);
+
+  box-shadow: none;
+}
+
+.answer-choice-button.selected-correct {
+  border-color: #4caf50;
+
+  background: #e8f7ec;
+}
+
+.answer-choice-button.selected-wrong {
+  border-color: #ef5350;
+
+  background: #ffebee;
+}
+
+.answer-choice-button:disabled {
+  cursor: default;
 }
 
 
@@ -1229,6 +1325,12 @@ h1 {
     height: 52px;
 
     font-size: 31px;
+  }
+
+  .answer-choice-button {
+    min-height: 49px;
+
+    font-size: 25px;
   }
 
   .number-key,

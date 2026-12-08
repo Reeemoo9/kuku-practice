@@ -85,6 +85,12 @@ const descendingButton =
 const randomButton =
   document.getElementById("random-button");
 
+const inputAnswerModeButton =
+  document.getElementById("input-answer-mode-button");
+
+const choiceAnswerModeButton =
+  document.getElementById("choice-answer-mode-button");
+
 const difficultyButtons =
   document.querySelectorAll(".difficulty-button");
 
@@ -141,6 +147,9 @@ const questionElement =
 
 const answerDisplay =
   document.getElementById("answer-display");
+
+const answerChoices =
+  document.getElementById("answer-choices");
 
 const message =
   document.getElementById("message");
@@ -216,6 +225,9 @@ let gameMode = "ascending";
 
 let selectedDifficulty =
   "easy";
+
+let selectedAnswerMode =
+  "input";
 
 let questions = [];
 
@@ -467,6 +479,32 @@ randomButton.addEventListener(
 );
 
 
+inputAnswerModeButton.addEventListener(
+  "click",
+  () => {
+
+    selectedAnswerMode =
+      "input";
+
+    updateAnswerModeButtons();
+
+  }
+);
+
+
+choiceAnswerModeButton.addEventListener(
+  "click",
+  () => {
+
+    selectedAnswerMode =
+      "choice";
+
+    updateAnswerModeButtons();
+
+  }
+);
+
+
 function updatePracticeModeButtons() {
 
   ascendingButton.classList.toggle(
@@ -482,6 +520,21 @@ function updatePracticeModeButtons() {
   randomButton.classList.toggle(
     "selected",
     gameMode === "random"
+  );
+
+}
+
+
+function updateAnswerModeButtons() {
+
+  inputAnswerModeButton.classList.toggle(
+    "selected",
+    selectedAnswerMode === "input"
+  );
+
+  choiceAnswerModeButton.classList.toggle(
+    "selected",
+    selectedAnswerMode === "choice"
   );
 
 }
@@ -821,6 +874,63 @@ function showQuestion() {
   answerDisplay.className =
     "answer-display empty";
 
+  answerChoices.innerHTML =
+    "";
+
+  const useChoices =
+    selectedAnswerMode === "choice";
+
+  answerDisplay.classList.toggle(
+    "hidden",
+    useChoices
+  );
+
+  answerChoices.classList.toggle(
+    "hidden",
+    !useChoices
+  );
+
+  if (useChoices) {
+
+    createAnswerChoices(q)
+      .forEach((choice) => {
+
+        const button =
+          document.createElement("button");
+
+        button.type =
+          "button";
+
+        button.className =
+          "answer-choice-button";
+
+        button.textContent =
+          choice;
+
+        button.addEventListener(
+          "click",
+          () => {
+
+            if (questionAnswered) {
+
+              return;
+
+            }
+
+            currentAnswer =
+              String(choice);
+
+            checkAnswer(false);
+
+          }
+        );
+
+        answerChoices.appendChild(button);
+
+      });
+
+  }
+
 
   message.textContent =
     "";
@@ -838,8 +948,9 @@ function showQuestion() {
   );
 
 
-  numberPad.classList.remove(
-    "hidden"
+  numberPad.classList.toggle(
+    "hidden",
+    useChoices
   );
 
 
@@ -975,6 +1086,49 @@ function updateAnswerDisplay() {
       "answer-display";
 
   }
+
+}
+
+
+function createAnswerChoices(question) {
+
+  const candidates =
+    new Set([question.answer]);
+
+  const offsets =
+    shuffle([
+      -10,
+      -question.a,
+      -question.b,
+      -1,
+      1,
+      question.b,
+      question.a,
+      10
+    ]);
+
+  for (const offset of offsets) {
+
+    const candidate =
+      question.answer + offset;
+
+    if (candidate > 0) {
+
+      candidates.add(candidate);
+
+    }
+
+    if (candidates.size === 3) {
+
+      break;
+
+    }
+
+  }
+
+  return shuffle(
+    [...candidates]
+  );
 
 }
 
@@ -1187,9 +1341,24 @@ function checkAnswer(
       "message correct";
 
 
-    answerDisplay.classList.add(
-      "answered-correct"
-    );
+    if (
+      selectedAnswerMode === "choice"
+    ) {
+
+      markSelectedAnswerChoice(
+        userAnswer,
+        "selected-correct"
+      );
+
+    }
+
+    else {
+
+      answerDisplay.classList.add(
+        "answered-correct"
+      );
+
+    }
 
 
     heroAttack();
@@ -1212,12 +1381,27 @@ function checkAnswer(
 
     if (timeOut) {
 
-      answerDisplay.textContent =
-        q.answer;
+      if (
+        selectedAnswerMode === "choice"
+      ) {
+
+        markSelectedAnswerChoice(
+          q.answer,
+          "selected-correct"
+        );
+
+      }
+
+      else {
+
+        answerDisplay.textContent =
+          q.answer;
 
 
-      answerDisplay.className =
-        "answer-display answered-wrong";
+        answerDisplay.className =
+          "answer-display answered-wrong";
+
+      }
 
 
       message.textContent =
@@ -1227,9 +1411,24 @@ function checkAnswer(
 
     else {
 
-      answerDisplay.classList.add(
-        "answered-wrong"
-      );
+      if (
+        selectedAnswerMode === "choice"
+      ) {
+
+        markSelectedAnswerChoice(
+          userAnswer,
+          "selected-wrong"
+        );
+
+      }
+
+      else {
+
+        answerDisplay.classList.add(
+          "answered-wrong"
+        );
+
+      }
 
 
       message.textContent =
@@ -1286,6 +1485,9 @@ function checkAnswer(
     difficulty:
       selectedDifficulty,
 
+    answerMode:
+      selectedAnswerMode,
+
     timeout:
       timeOut,
 
@@ -1336,6 +1538,33 @@ function checkAnswer(
       "つぎのもんだい →";
 
   }
+
+}
+
+
+function markSelectedAnswerChoice(
+  answer,
+  className
+) {
+
+  answerChoices
+    .querySelectorAll(".answer-choice-button")
+    .forEach((button) => {
+
+      button.disabled =
+        true;
+
+      if (
+        Number(button.textContent) === answer
+      ) {
+
+        button.classList.add(
+          className
+        );
+
+      }
+
+    });
 
 }
 

@@ -122,6 +122,34 @@
       </div>
 
 
+      <!-- 回答方法 -->
+      <p class="choice-title">こたえ方</p>
+
+      <div class="answer-mode-grid">
+
+        <button
+          type="button"
+          id="input-answer-mode-button"
+          class="answer-mode-button selected">
+
+          <span>⌨️</span>
+          <strong>じぶんで入力</strong>
+
+        </button>
+
+        <button
+          type="button"
+          id="choice-answer-mode-button"
+          class="answer-mode-button">
+
+          <span>👆</span>
+          <strong>3つからえらぶ</strong>
+
+        </button>
+
+      </div>
+
+
       <!-- 難易度 -->
       <p class="choice-title">
         むずかしさ
@@ -290,6 +318,12 @@
         aria-live="polite"
         aria-label="こたえ">
         ?
+      </div>
+
+      <div
+        id="answer-choices"
+        class="answer-choices hidden"
+        aria-label="こたえのせんたくし">
       </div>
 
 
